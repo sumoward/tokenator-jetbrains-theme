@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 — not released
+- Loading bar: the face is placed between the slogan and the percentage. In 1.0.1 the slogan ran across it at most sizes. The slogan is dropped when both do not fit. The face's edges fade into the bar.
+- The bar also installs on the Welcome screen. The previous bar returns before the plugin is disabled, updated or removed.
+- `gradlew` is now executable. The 1.0.1 entry said so, but the file mode had not changed.
+- Added tests for the loading bar and a GitHub Actions build with the JetBrains plugin verifier.
+- The Air mockup no longer says the IJAI-6169 prompt contrast is fixed; that has not been checked in Air.
+
 ## 1.0.1 — 2026-12-30
 Claude comprehensive-review fixes: static createUI so the poster loading bar actually installs (it never appeared in 1.0.0), face-crop panel anchored left-of-centre with full-width gradient track (no right-hand gap, no beard-only crop), preferred height 18px with clean 4px fallback, hierarchy listener removed on uninstall, scaled-poster cache map, dead editor colour keys replaced (DEFAULT_LINE_COMMENT/DEFAULT_BLOCK_COMMENT, PY.LINE_COMMENT, PY.STRING.U/B, DEFAULT_METADATA; PY.CLASS_REFERENCE/PY.CONSTANT removed), gradlew executable, real PyCharm screenshot committed.
 

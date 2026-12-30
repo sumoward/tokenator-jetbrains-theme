@@ -18,5 +18,9 @@
     <applicationListeners>
         <listener class="ie.sumoward.tokenator.TokenatorThemeListener"
                   topic="com.intellij.ide.ui.LafManagerListener"/>
+        <listener class="ie.sumoward.tokenator.TokenatorWelcomeListener"
+                  topic="com.intellij.ide.AppLifecycleListener"/>
+        <listener class="ie.sumoward.tokenator.TokenatorUnloadListener"
+                  topic="com.intellij.ide.plugins.DynamicPluginListener"/>
     </applicationListeners>
 </idea-plugin>

@@ -9,7 +9,8 @@ All tokens. All the time.
 ## Screenshots
 
 First image is a real PyCharm Community 2024.3.5 capture with the
-Tokenator theme applied (30 Dec 2026). The rest are design mockups.
+Tokenator theme applied (30 Dec 2026). The loading-bar render comes from
+the plugin's own code, run outside the IDE. The rest are design mockups.
 All artwork is shotgun-free.
 
 ![Real PyCharm capture: Tokenator theme, red keywords, blue strings](docs/screenshots/pycharm-real.svg)
@@ -24,9 +25,9 @@ All artwork is shotgun-free.
 
 *Loading bar mockup (concept 5, poster strip) — shotgun/TD-free Tokenator crop revealed left to right as it fills, percentage overlaid inside the bar, words contained.*
 
-![Real loading bar render at 28/18/14/4px heights, 62 percent](docs/screenshots/loading-bar-real.svg)
+![Loading bar rendered by the plugin code at six sizes](docs/screenshots/loading-bar-real.png)
 
-*Real delegate render (1.0.1, Swing harness, verified createUI installs TokenatorProgressBarUI) at 28/18/14/4px — face crop, slogan and percentage contained, thin bar falls back to gradient.*
+*Loading bar drawn by the plugin code (1.0.2, outside the IDE) at six sizes. The face stays clear of the words, the slogan is dropped when there is no room, and a 4px bar shows the gradient only.*
 
 ![Colour palette and syntax colours](docs/screenshots/palette-syntax.png)
 
