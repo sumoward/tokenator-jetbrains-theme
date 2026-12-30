@@ -4,7 +4,7 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.2.1"
 }
 group = "ie.sumoward"
-version = "1.0.0"
+version = "1.0.1"
 repositories {
     mavenCentral()
     intellijPlatform { defaultRepositories() }
@@ -22,9 +22,9 @@ intellijPlatform {
         version = project.version.toString()
         ideaVersion { sinceBuild = "243" }
         changeNotes = """
-            <h3>1.0.0</h3>
+            <h3>1.0.1</h3>
             <ul>
-              <li>First release: Tokenator dark theme for PyCharm.</li>
+              <li>Fix: poster loading bar now actually installs (static createUI), face crop anchored, no right-hand gap.</li><li>Editor comment/string/decorator colour keys corrected.</li>
               <li>Gunmetal/leather/chrome/robot-eye red/electric blue.</li>
               <li>Python syntax: red keywords, blue strings, chrome types.</li>
               <li>Poster-strip loading bar: Tokenator artwork wipe-revealed left to right.</li>

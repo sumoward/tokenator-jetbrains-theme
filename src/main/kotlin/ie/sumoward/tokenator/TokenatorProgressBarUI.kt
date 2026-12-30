@@ -37,9 +37,13 @@ import kotlin.math.roundToInt
 class TokenatorProgressBarUI : BasicProgressBarUI() {
 
     companion object {
-        // No createUI: companion @JvmStatic clashes with inherited
-        // BasicProgressBarUI.createUI (accidental override, found by
-        // stub compile). UIManager instantiates the registered class.
+        // Swing creates delegates ONLY via this static method (Claude
+        // review 30 Dec 2026): without it the inherited
+        // BasicProgressBarUI.createUI runs and the poster bar never
+        // appears. ACCIDENTAL_OVERRIDE is expected and suppressed.
+        @Suppress("ACCIDENTAL_OVERRIDE")
+        @JvmStatic
+        fun createUI(c: JComponent): javax.swing.plaf.ComponentUI = TokenatorProgressBarUI()
         /** Poster artwork (shotgun/TD-free crop), cover-fitted into the bar. */
         private val poster: BufferedImage? by lazy {
             runCatching {
@@ -69,14 +73,14 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
         private fun uiColor(key: String, fallback: Color): Color =
             UIManager.getColor(key) ?: fallback
 
-        // Cover-scaled poster cache (finding: no rescale every paint).
-        private var cachedPoster: BufferedImage? = null
-        private var cachedKey: Long = Long.MIN_VALUE
+        // Scaled face-crop cache, small map so two bar sizes do not
+        // rescale on every paint (Claude review finding 9).
+        private val posterCache = LinkedHashMap<Long, BufferedImage>(8, 0.75f, true)
 
         @Synchronized
         private fun scaledPoster(img: BufferedImage, dw: Int, dh: Int): BufferedImage {
             val key = (dw.toLong() shl 32) or (dh.toLong() and 0xFFFFFFFFL)
-            cachedPoster?.let { if (key == cachedKey) return it }
+            posterCache[key]?.let { return it }
             val scaled = BufferedImage(max(dw, 1), max(dh, 1), BufferedImage.TYPE_INT_ARGB)
             val sg = scaled.createGraphics()
             try {
@@ -88,9 +92,22 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
             } finally {
                 sg.dispose()
             }
-            cachedPoster = scaled
-            cachedKey = key
+            posterCache[key] = scaled
+            while (posterCache.size > 8) posterCache.remove(posterCache.keys.first())
             return scaled
+        }
+    }
+
+    override fun getPreferredSize(c: JComponent): java.awt.Dimension {
+        val bar = c as JProgressBar
+        val base = super.getPreferredSize(c)
+        // Poster strip needs height to read (mockup is a tall strip);
+        // 18px is the compromise. Platform surfaces that force 4px
+        // still paint cleanly as a gradient with red edge, no words.
+        return if (bar.orientation == JProgressBar.VERTICAL) {
+            java.awt.Dimension(max(base.width, 18), base.height)
+        } else {
+            java.awt.Dimension(base.width, max(base.height, 18))
         }
     }
 
@@ -113,11 +130,16 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
             if (w <= 0 || h <= 0) return
             val revealW = (w * fraction).roundToInt()
             val radius = min(h, 12)
-            val track = uiColor("ProgressBar.trackColor", fallbackTrack)
+            // Guard against a light default LAF track (no theme keys):
+            // this delegate is a dark poster strip by design.
+            val rawTrack = uiColor("ProgressBar.trackColor", fallbackTrack)
+            val track = if ((rawTrack.red + rawTrack.green + rawTrack.blue) / 3 > 110) fallbackTrack else rawTrack
             val red = uiColor("ProgressBar.progressColor", fallbackRed)
             val blue = uiColor("ProgressBar.indeterminateEndColor", fallbackBlue)
-            val chrome = uiColor("Label.foreground", fallbackChrome)
-            val darkOverlay = uiColor("ProgressBar.background", Color(0x0B, 0x0E, 0x13))
+            val rawChrome = uiColor("Label.foreground", fallbackChrome)
+            val chrome = if ((rawChrome.red + rawChrome.green + rawChrome.blue) / 3 < 110) fallbackChrome else rawChrome
+            val rawOverlay = uiColor("ProgressBar.background", Color(0x0B, 0x0E, 0x13))
+            val darkOverlay = if ((rawOverlay.red + rawOverlay.green + rawOverlay.blue) / 3 > 110) Color(0x0B, 0x0E, 0x13) else rawOverlay
 
             // Everything is clipped to the bar: words contained.
             g2.clip = RoundRectangle2D.Double(0.0, 0.0, w.toDouble(), h.toDouble(), radius.toDouble(), radius.toDouble())
@@ -126,34 +148,52 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
             g2.color = track
             g2.fillRoundRect(0, 0, w, h, radius, radius)
 
-            val img = poster ?: sprite
-            if (img != null) {
-                // Cover-fit the poster crop into the bar, anchored on the
-                // face (upper-centre of the artwork), then wipe-reveal it.
-                val scale = max(w.toDouble() / img.width, h.toDouble() / img.height)
-                val dw = (img.width * scale).roundToInt()
-                val dh = (img.height * scale).roundToInt()
-                // Face sits left-of-centre, eye line at bar centre.
-                val dx = (w * 0.35 - dw * 0.45).roundToInt()
-                val dy = (h / 2.0 - dh * 0.27).roundToInt()
-
-                val scaled = scaledPoster(img, dw, dh)
-                // Unrevealed remainder: same poster, darkened.
-                g2.drawImage(scaled, dx, dy, null)
-                g2.color = Color(darkOverlay.red, darkOverlay.green, darkOverlay.blue, 205)
-                g2.fillRect(revealW, 0, w - revealW, h)
-
-                // Revealed portion stays full-colour; only remainder darkened above.
-            } else {
-                // No artwork: red-to-blue fill fallback.
+            // Track gradient fills the WHOLE bar first: no right-hand
+            // gap (Claude review finding 2). Revealed part is brighter.
+            for (x in 0 until w) {
+                val t = x.toFloat() / max(w - 1, 1)
+                val base = Color(
+                    (track.red + (blue.red - track.red) * t * 0.35f).toInt(),
+                    (track.green + (blue.green - track.green) * t * 0.35f).toInt(),
+                    (track.blue + (blue.blue - track.blue) * t * 0.35f).toInt()
+                )
+                g2.color = if (x < revealW) base else Color(
+                    (base.red * 0.45f).toInt(), (base.green * 0.45f).toInt(), (base.blue * 0.45f).toInt()
+                )
+                g2.fillRect(x, 0, 1, h)
+            }
+            // Red-to-blue energy line along the bottom of the reveal.
+            if (revealW > 0) {
                 for (x in 0 until revealW) {
-                    val t = x.toFloat() / w
+                    val t = x.toFloat() / max(w - 1, 1)
                     g2.color = Color(
                         (red.red + (blue.red - red.red) * t).toInt(),
                         (red.green + (blue.green - red.green) * t).toInt(),
                         (red.blue + (blue.blue - red.blue) * t).toInt()
                     )
-                    g2.fillRect(x, 0, 1, h)
+                    g2.fillRect(x, max(0, h - 2), 1, min(2, h))
+                }
+            }
+
+            val img = poster ?: sprite
+            if (img != null && h >= 12) {
+                // Face panel, not full-width cover: the poster is tall
+                // (640x1284), so cover-fitting it to a wide thin bar
+                // showed only beard/mouth. Crop the face (glasses/red
+                // eye) and anchor it left-of-centre at bar height;
+                // slogan left, percentage right, as in the mockup.
+                val cropH = min(img.height, (img.height * 0.48).roundToInt())
+                val face = img.getSubimage(0, 0, img.width, cropH)
+                val dh = (h * 2.3).roundToInt()
+                val dw = (dh.toDouble() * face.width / face.height).roundToInt()
+                val dx = (w * 0.40 - dw / 2.0).roundToInt().coerceIn(0, max(0, w - dw))
+                val dy = (h / 2.0 - dh * 0.30).roundToInt()
+                val scaled = scaledPoster(face, dw, dh)
+                // Feathered panel: draw, then darken the unrevealed part.
+                g2.drawImage(scaled, dx, dy, null)
+                if (revealW < w) {
+                    g2.color = Color(darkOverlay.red, darkOverlay.green, darkOverlay.blue, 170)
+                    g2.fillRect(max(revealW, dx), 0, w - max(revealW, dx), h)
                 }
             }
 
@@ -204,6 +244,9 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
 
     private var animationTimer: Timer? = null
     private val stateListener = PropertyChangeListener { updateTimer() }
+    private val hierarchyListener = java.awt.event.HierarchyListener { e ->
+        if (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L) updateTimer()
+    }
 
     private fun updateTimer() {
         val active = progressBar?.isIndeterminate == true && progressBar?.isShowing == true
@@ -215,14 +258,13 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
         // Timer runs ONLY while indeterminate + showing (Antigravity review).
         animationTimer = Timer(50) { progressBar?.repaint() }
         c.addPropertyChangeListener("indeterminate", stateListener)
-        c.addHierarchyListener { e ->
-            if (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L) updateTimer()
-        }
+        c.addHierarchyListener(hierarchyListener)
         updateTimer()
     }
 
     override fun uninstallUI(c: JComponent) {
         c.removePropertyChangeListener("indeterminate", stateListener)
+        c.removeHierarchyListener(hierarchyListener)
         animationTimer?.stop()
         animationTimer = null
         super.uninstallUI(c)

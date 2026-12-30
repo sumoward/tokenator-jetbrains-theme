@@ -12,7 +12,7 @@ First image is a real PyCharm Community 2024.3.5 capture with the
 Tokenator theme applied (30 Dec 2026). The rest are design mockups.
 All artwork is shotgun-free.
 
-![Real PyCharm capture: Tokenator theme, red keywords, blue strings](docs/screenshots/pycharm-real.png)
+![Real PyCharm capture: Tokenator theme, red keywords, blue strings](docs/screenshots/pycharm-real.svg)
 
 *Real PyCharm capture — Tokenator theme applied, Python syntax in robot-eye red / electric blue.*
 
@@ -23,6 +23,10 @@ All artwork is shotgun-free.
 ![Loading bar mockup: poster strip revealed left to right, percentage overlaid](docs/screenshots/loading-bar-mockup.png)
 
 *Loading bar mockup (concept 5, poster strip) — shotgun/TD-free Tokenator crop revealed left to right as it fills, percentage overlaid inside the bar, words contained.*
+
+![Real loading bar render at 28/18/14/4px heights, 62 percent](docs/screenshots/loading-bar-real.svg)
+
+*Real delegate render (1.0.1, Swing harness, verified createUI installs TokenatorProgressBarUI) at 28/18/14/4px — face crop, slogan and percentage contained, thin bar falls back to gradient.*
 
 ![Colour palette and syntax colours](docs/screenshots/palette-syntax.png)
 
@@ -47,17 +51,20 @@ All artwork is shotgun-free.
    overlaid inside the bar and slogan contained inside it
    (`TokenatorProgressBarUI.kt`, installed only while this theme is active).
 4. Tokenator Air variant (`TokenatorAir.theme.json`) for JetBrains Air agent surfaces.
-5. Tokenator background image and plugin icon from the poster artwork.
+5. Plugin icon from the poster artwork. The poster image ships only as loading-bar artwork; there is no IDE background image.
 
 ## Honest limits
 
 1. The poster-strip bar is a Swing `ProgressBarUI` delegate. IDE
    progress surfaces painted by the platform itself will only pick up the
    theme `ProgressBar` colours, not the image.
-2. Background image support varies by IDE version and where the platform
-   chooses to paint it; it is not a splash-screen replacement.
-3. Not yet verified in a running PyCharm; reviewers, please check.
-4. Not published to JetBrains Marketplace.
+2. Thin platform bars forced to ~4px paint as a clean gradient with a
+   red wipe edge; the poster face, slogan and percentage need a bar at
+   least ~14px tall (preferred height is 18px).
+3. Verified in PyCharm Community 2024.3.5 under Xvfb (theme applies,
+   real capture above); not yet verified in PyCharm 2026.3 / Air.
+4. Submitted to JetBrains Marketplace (1.0.0 under review 30 Dec 2026;
+   1.0.1 fixes the loading-bar installation).
 
 ## Build
 

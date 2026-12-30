@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1 — 2026-12-30
+Claude comprehensive-review fixes: static createUI so the poster loading bar actually installs (it never appeared in 1.0.0), face-crop panel anchored left-of-centre with full-width gradient track (no right-hand gap, no beard-only crop), preferred height 18px with clean 4px fallback, hierarchy listener removed on uninstall, scaled-poster cache map, dead editor colour keys replaced (DEFAULT_LINE_COMMENT/DEFAULT_BLOCK_COMMENT, PY.LINE_COMMENT, PY.STRING.U/B, DEFAULT_METADATA; PY.CLASS_REFERENCE/PY.CONSTANT removed), gradlew executable, real PyCharm screenshot committed.
+
 ## Unreleased
 
 - Antigravity comprehensive-review fixes: SearchMatch WCAG contrast (blueDim), Air card/gold tokens wired into UI, DIFF_* editor attributes, EDT-safe startup with existing-bar refresh, timer only while indeterminate+showing, rounded clip, stale change notes, duplicate Button.default removed.
