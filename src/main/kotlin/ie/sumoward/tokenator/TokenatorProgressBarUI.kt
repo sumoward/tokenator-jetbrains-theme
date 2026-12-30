@@ -66,6 +66,14 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
 
     override fun paintDeterminate(g: Graphics, c: JComponent) {
         val bar = c as JProgressBar
+        val fraction = if (bar.maximum > bar.minimum) {
+            ((bar.value - bar.minimum).toDouble() / (bar.maximum - bar.minimum))
+                .coerceIn(0.0, 1.0)
+        } else 0.0
+        paintBar(g, bar, fraction, showPercent = true)
+    }
+
+    private fun paintBar(g: Graphics, bar: JProgressBar, fraction: Double, showPercent: Boolean) {
         val g2 = g.create() as Graphics2D
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
@@ -73,15 +81,11 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
             val w = bar.width
             val h = bar.height
             if (w <= 0 || h <= 0) return
-            val fraction = if (bar.maximum > bar.minimum) {
-                ((bar.value - bar.minimum).toDouble() / (bar.maximum - bar.minimum))
-                    .coerceIn(0.0, 1.0)
-            } else 0.0
             val revealW = (w * fraction).roundToInt()
             val radius = min(h, 12)
 
             // Everything is clipped to the bar: words contained.
-            g2.clip = Rectangle(0, 0, w, h)
+            g2.clipRect(0, 0, w, h)
 
             // Track.
             g2.color = track
@@ -106,7 +110,7 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
                 // Revealed portion: full-colour wipe from the left.
                 if (revealW > 0) {
                     val saved = g2.clip
-                    g2.clip = Rectangle(0, 0, revealW, h)
+                    g2.clipRect(0, 0, revealW, h)
                     g2.drawImage(img, dx, dy, dw, dh, null)
                     g2.clip = saved
                 }
@@ -138,6 +142,7 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
 
             // Words contained: slogan left, percentage right, both inside
             // the bar with a dark shadow for legibility over the poster.
+            if (h < 14) return
             val fontSize = (h * 0.52).roundToInt().coerceIn(9, 22)
             g2.font = Font(Font.SANS_SERIF, Font.BOLD, fontSize)
             val fm = g2.fontMetrics
@@ -154,26 +159,23 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
             }
 
             // Slogan only when it fits without touching the percentage.
-            if (pad + fm.stringWidth(SLOGAN) + pad < w - percentW - pad) {
+            val rightLimit = if (showPercent) w - percentW - pad else w - pad
+            if (pad + fm.stringWidth(SLOGAN) + pad < rightLimit) {
                 drawContained(SLOGAN, pad)
             }
-            drawContained(percent, w - pad - percentW)
+            if (showPercent) {
+                drawContained(percent, w - pad - percentW)
+            }
         } finally {
             g2.dispose()
         }
     }
 
     override fun paintIndeterminate(g: Graphics, c: JComponent) {
-        // Indeterminate: the wipe sweeps left to right on a loop,
-        // percentage hidden by the sweep position itself.
+        // Indeterminate: wipe sweeps on a loop. Never mutate bar.value
+        // inside paint() — that fires ChangeEvents and risks a repaint storm.
         val bar = c as JProgressBar
         val pos = (System.currentTimeMillis() % 1800) / 1800.0
-        val old = bar.value
-        bar.value = bar.minimum + ((bar.maximum - bar.minimum) * pos).toInt()
-        try {
-            paintDeterminate(g, c)
-        } finally {
-            bar.value = old
-        }
+        paintBar(g, bar, pos, showPercent = false)
     }
 }

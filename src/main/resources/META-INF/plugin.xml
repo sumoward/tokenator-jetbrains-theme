@@ -5,9 +5,9 @@
     <description><![CDATA[
         The Tokenator theme for PyCharm and other JetBrains IDEs.
         Gunmetal, black leather, chrome, robot-eye red and electric blue.
-        Red Python keywords, blue strings, chrome types — and a loading bar
-        where the Tokenator himself travels along the track, token shells
-        behind him. All tokens. All the time.
+        Red Python keywords, blue strings, chrome types — and a poster-strip
+        loading bar: a Tokenator crop wipe-revealed left to right as it fills,
+        percentage overlaid inside the bar. All tokens. All the time.
     ]]></description>
     <depends>com.intellij.modules.platform</depends>
     <extensions defaultExtensionNs="com.intellij">
