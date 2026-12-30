@@ -30,3 +30,35 @@ Blue = user/idle, red = agent/running/Allow, gold = tool/warning/approval border
 
 Poster-strip indeterminate bar now repaints on a 50ms Swing Timer while
 indeterminate and showing (stopped on uninstall) — fixes frozen idle bars.
+
+## Defaults: open panes, strongest model (Brian, 30 Dec 2026)
+
+Brian wants Air to default to open panes, defaulting to the strongest
+available model. Honest split of what controls what:
+
+1. **Theme keys cannot do either.** A `.theme.json` only sets colours/
+   borders. It cannot open tool windows/panes or pick a model.
+2. **Model default is a user/agent setting, not plugin-controllable.**
+   Per JetBrains Air docs, a session started from an agent reuses your
+   last session's model/effort/mode for that agent; a session started
+   from a preset uses the preset's saved model. No public plugin API
+   lets a theme set another plugin's model choice, and doing so would
+   spend the user's quota — a theme must not silently pick the priciest
+   model. Exact user steps to get "strongest by default":
+   1. Start a session with the agent, click the model name (or
+      `Ctrl+Shift+M`), select the strongest model available on your
+      account and highest effort — Air then reuses it for new sessions
+      with that agent.
+   2. Or save it as a preset (agent + model + instructions) and start
+      sessions from that preset.
+   3. For Junie, the Defaults presets run Lite/Normal/Hard/Frontier —
+      Frontier is the strongest tier.
+   Sources: https://www.jetbrains.com/help/air/air-in-ides-interact-with-the-agent.html
+   and https://junie.jetbrains.com/docs/junie-in-air.html
+3. **Open panes is IDE layout state, also user-owned.** Air sessions
+   open in an editor tab by default, or the Agent Sessions tool window;
+   Settings in Air's bottom-left, Show Chat → In Toolwindow switches to
+   the right-hand tool window. A plugin *could* open tool windows
+   programmatically on startup, but forcing panes open on every project
+   open would fight the user's saved layout — not done here. If Brian
+   wants it, it belongs behind an opt-in setting, default off.
