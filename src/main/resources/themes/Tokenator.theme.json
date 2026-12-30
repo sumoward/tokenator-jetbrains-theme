@@ -142,17 +142,5 @@
       "background": "gunmetal",
       "separatorColor": "border"
     }
-  },
-  "background": {
-    "image": "/themes/tokenator-background.png",
-    "transparency": 85,
-    "fill": "scale",
-    "anchor": "center"
-  },
-  "emptyFrameBackground": {
-    "image": "/themes/tokenator-background.png",
-    "transparency": 15,
-    "fill": "scale",
-    "anchor": "center"
   }
 }

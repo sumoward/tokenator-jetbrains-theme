@@ -8,9 +8,13 @@ All tokens. All the time.
 
 ## Screenshots
 
-Design mockups — the plugin has not yet been run in a live PyCharm, so
-these show the intended look, not a captured IDE session. All artwork is
-shotgun-free.
+First image is a real PyCharm Community 2024.3.5 capture with the
+Tokenator theme applied (30 Dec 2026). The rest are design mockups.
+All artwork is shotgun-free.
+
+![Real PyCharm capture: Tokenator theme, red keywords, blue strings](docs/screenshots/pycharm-real.png)
+
+*Real PyCharm capture — Tokenator theme applied, Python syntax in robot-eye red / electric blue.*
 
 ![Editor mockup: dark gunmetal PyCharm window, red keywords, blue strings](docs/screenshots/editor-mockup.png)
 

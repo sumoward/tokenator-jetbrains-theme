@@ -1,11 +1,5 @@
 {
   "author": "Brian Ward (sumoward)",
-  "background": {
-    "anchor": "center",
-    "fill": "scale",
-    "image": "/themes/tokenator-background.png",
-    "transparency": 85
-  },
   "colors": {
     "agentRed": "#FF4D5E",
     "blueDim": "#1B4E73",
@@ -29,12 +23,6 @@
   },
   "dark": true,
   "editorScheme": "/themes/Tokenator.xml",
-  "emptyFrameBackground": {
-    "anchor": "center",
-    "fill": "scale",
-    "image": "/themes/tokenator-background.png",
-    "transparency": 15
-  },
   "icons": {
     "ColorPalette": {
       "Actions.Blue": "#2EA6FF",
