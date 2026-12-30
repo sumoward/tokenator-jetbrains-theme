@@ -1,19 +1,31 @@
 package ie.sumoward.tokenator
 
+import java.awt.AlphaComposite
 import java.awt.Color
+import java.awt.Font
 import java.awt.Graphics
 import java.awt.Graphics2D
+import java.awt.Rectangle
 import java.awt.RenderingHints
+import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 import javax.swing.JComponent
 import javax.swing.JProgressBar
 import javax.swing.plaf.ComponentUI
 import javax.swing.plaf.basic.BasicProgressBarUI
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
- * Tokenator loading bar: red-to-blue track, token shells behind,
- * the Tokenator image travels along the bar as it fills.
- * "All tokens. All the time."
+ * Tokenator loading bar, concept 5: "Poster strip".
+ *
+ * A wide bar holding a shotgun/TD-free crop of the Tokenator poster,
+ * revealed left to right as it fills (wipe). The unrevealed remainder
+ * stays darkened under the track; a robot-eye red edge marks the wipe
+ * front. The percentage is overlaid inside the bar, right-aligned, and
+ * the slogan sits inside the bar on the left — words contained, nothing
+ * spills outside the bar bounds.
  *
  * Honest limit: this delegate only applies where the platform uses the
  * Swing ProgressBar UI. Some IDE progress surfaces are painted by the
@@ -25,15 +37,31 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
         @JvmStatic
         fun createUI(c: JComponent?): ComponentUI = TokenatorProgressBarUI()
 
-        private val sprite by lazy {
+        /** Poster artwork (shotgun/TD-free crop), cover-fitted into the bar. */
+        private val poster: BufferedImage? by lazy {
             runCatching {
-                ImageIO.read(TokenatorProgressBarUI::class.java.getResourceAsStream("/themes/tokenator-sprite.png"))
+                ImageIO.read(
+                    TokenatorProgressBarUI::class.java
+                        .getResourceAsStream("/themes/tokenator-background.png")
+                )
             }.getOrNull()
         }
+
+        /** Fallback if the poster resource is missing. */
+        private val sprite: BufferedImage? by lazy {
+            runCatching {
+                ImageIO.read(
+                    TokenatorProgressBarUI::class.java
+                        .getResourceAsStream("/themes/tokenator-sprite.png")
+                )
+            }.getOrNull()
+        }
+
         private val track = Color(0x1C, 0x21, 0x29)
         private val red = Color(0xFF, 0x1E, 0x2D)
         private val blue = Color(0x2E, 0xA6, 0xFF)
         private val chrome = Color(0xC7, 0xCD, 0xD6)
+        private const val SLOGAN = "ALL TOKENS. ALL THE TIME."
     }
 
     override fun paintDeterminate(g: Graphics, c: JComponent) {
@@ -41,50 +69,105 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
         val g2 = g.create() as Graphics2D
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
             val w = bar.width
             val h = bar.height
+            if (w <= 0 || h <= 0) return
             val fraction = if (bar.maximum > bar.minimum) {
-                (bar.value - bar.minimum).toDouble() / (bar.maximum - bar.minimum)
+                ((bar.value - bar.minimum).toDouble() / (bar.maximum - bar.minimum))
+                    .coerceIn(0.0, 1.0)
             } else 0.0
-            val fillW = (w * fraction.coerceIn(0.0, 1.0)).toInt()
+            val revealW = (w * fraction).roundToInt()
+            val radius = min(h, 12)
 
+            // Everything is clipped to the bar: words contained.
+            g2.clip = Rectangle(0, 0, w, h)
+
+            // Track.
             g2.color = track
-            g2.fillRoundRect(0, 0, w, h, h, h)
+            g2.fillRoundRect(0, 0, w, h, radius, radius)
 
-            // red -> blue fill
-            for (x in 0 until fillW) {
-                val t = if (w == 0) 0f else x.toFloat() / w
-                g2.color = Color(
-                    (red.red + (blue.red - red.red) * t).toInt(),
-                    (red.green + (blue.green - red.green) * t).toInt(),
-                    (red.blue + (blue.blue - red.blue) * t).toInt()
-                )
-                g2.fillRect(x, 0, 1, h)
+            val img = poster ?: sprite
+            if (img != null) {
+                // Cover-fit the poster crop into the bar, anchored on the
+                // face (upper-centre of the artwork), then wipe-reveal it.
+                val scale = max(w.toDouble() / img.width, h.toDouble() / img.height)
+                val dw = (img.width * scale).roundToInt()
+                val dh = (img.height * scale).roundToInt()
+                // Face sits left-of-centre, eye line at bar centre.
+                val dx = (w * 0.35 - dw * 0.45).roundToInt()
+                val dy = (h / 2.0 - dh * 0.27).roundToInt()
+
+                // Unrevealed remainder: same poster, darkened.
+                g2.drawImage(img, dx, dy, dw, dh, null)
+                g2.color = Color(0x0B, 0x0E, 0x13, 205)
+                g2.fillRect(revealW, 0, w - revealW, h)
+
+                // Revealed portion: full-colour wipe from the left.
+                if (revealW > 0) {
+                    val saved = g2.clip
+                    g2.clip = Rectangle(0, 0, revealW, h)
+                    g2.drawImage(img, dx, dy, dw, dh, null)
+                    g2.clip = saved
+                }
+            } else {
+                // No artwork: red-to-blue fill fallback.
+                for (x in 0 until revealW) {
+                    val t = x.toFloat() / w
+                    g2.color = Color(
+                        (red.red + (blue.red - red.red) * t).toInt(),
+                        (red.green + (blue.green - red.green) * t).toInt(),
+                        (red.blue + (blue.blue - red.blue) * t).toInt()
+                    )
+                    g2.fillRect(x, 0, 1, h)
+                }
             }
 
-            // token shells behind him
-            g2.color = chrome
-            var sx = 6
-            while (sx < fillW - 18) {
-                g2.fillRoundRect(sx, h / 2 - 2, 10, 4, 2, 2)
-                sx += 18
+            // Robot-eye red wipe edge.
+            if (revealW in 1 until w) {
+                g2.color = red
+                g2.fillRect(revealW - 1, 0, 2, h)
+                g2.composite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.35f)
+                g2.fillRect(max(0, revealW - 5), 0, 4, h)
+                g2.composite = AlphaComposite.SrcOver
             }
 
-            // Tokenator travels along the bar
-            sprite?.let { img ->
-                val size = (h * 2).coerceAtLeast(16)
-                val x = (fillW - size / 2).coerceIn(0, (w - size).coerceAtLeast(0))
-                g2.drawImage(img, x, (h - size) / 2, size, size, null)
+            // Border.
+            g2.color = Color(chrome.red, chrome.green, chrome.blue, 90)
+            g2.drawRoundRect(0, 0, w - 1, h - 1, radius, radius)
+
+            // Words contained: slogan left, percentage right, both inside
+            // the bar with a dark shadow for legibility over the poster.
+            val fontSize = (h * 0.52).roundToInt().coerceIn(9, 22)
+            g2.font = Font(Font.SANS_SERIF, Font.BOLD, fontSize)
+            val fm = g2.fontMetrics
+            val baseline = (h + fm.ascent - fm.descent) / 2
+            val percent = "${(fraction * 100).roundToInt()}%"
+            val percentW = fm.stringWidth(percent)
+            val pad = max(6, h / 3)
+
+            fun drawContained(text: String, x: Int) {
+                g2.color = Color(0, 0, 0, 190)
+                g2.drawString(text, x + 1, baseline + 1)
+                g2.color = chrome
+                g2.drawString(text, x, baseline)
             }
+
+            // Slogan only when it fits without touching the percentage.
+            if (pad + fm.stringWidth(SLOGAN) + pad < w - percentW - pad) {
+                drawContained(SLOGAN, pad)
+            }
+            drawContained(percent, w - pad - percentW)
         } finally {
             g2.dispose()
         }
     }
 
     override fun paintIndeterminate(g: Graphics, c: JComponent) {
-        // Indeterminate: sweep the fill, sprite rides the leading edge.
+        // Indeterminate: the wipe sweeps left to right on a loop,
+        // percentage hidden by the sweep position itself.
         val bar = c as JProgressBar
-        val pos = (System.currentTimeMillis() % 1600) / 1600.0
+        val pos = (System.currentTimeMillis() % 1800) / 1800.0
         val old = bar.value
         bar.value = bar.minimum + ((bar.maximum - bar.minimum) * pos).toInt()
         try {

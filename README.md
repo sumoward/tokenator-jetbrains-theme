@@ -16,9 +16,9 @@ shotgun-free.
 
 *Editor mockup — Python syntax in chrome / robot-eye red / electric blue.*
 
-![Loading bar mockup: Tokenator travelling along a red-to-blue bar, token shells behind](docs/screenshots/loading-bar-mockup.png)
+![Loading bar mockup: poster strip revealed left to right, percentage overlaid](docs/screenshots/loading-bar-mockup.png)
 
-*Loading bar mockup — the Tokenator image travels along the bar as it fills.*
+*Loading bar mockup (concept 5, poster strip) — shotgun/TD-free Tokenator crop revealed left to right as it fills, percentage overlaid inside the bar, words contained.*
 
 ![Colour palette and syntax colours](docs/screenshots/palette-syntax.png)
 
@@ -33,14 +33,16 @@ shotgun-free.
 1. Dark UI theme (`Tokenator.theme.json`) based on Darcula.
 2. Editor colour scheme (`Tokenator.xml`), Python-focused: red keywords,
    blue strings, chrome types, gold numbers/decorators.
-3. Loading bar: red-to-blue track, token shells behind, and the Tokenator
-   image travelling along the bar as it fills
+3. Loading bar (concept 5, poster strip): wide bar holding a
+   shotgun/TD-free Tokenator crop, revealed left to right as it fills
+   (wipe, robot-eye red edge, unrevealed remainder darkened), percentage
+   overlaid inside the bar and slogan contained inside it
    (`TokenatorProgressBarUI.kt`, installed only while this theme is active).
 4. Tokenator background image and plugin icon from the poster artwork.
 
 ## Honest limits
 
-1. The travelling-Tokenator bar is a Swing `ProgressBarUI` delegate. IDE
+1. The poster-strip bar is a Swing `ProgressBarUI` delegate. IDE
    progress surfaces painted by the platform itself will only pick up the
    theme `ProgressBar` colours, not the image.
 2. Background image support varies by IDE version and where the platform
