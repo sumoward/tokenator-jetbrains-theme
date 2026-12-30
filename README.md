@@ -6,6 +6,28 @@ Not Financial Times style — the Tokenator poster drives it.
 
 All tokens. All the time.
 
+## Screenshots
+
+Design mockups — the plugin has not yet been run in a live PyCharm, so
+these show the intended look, not a captured IDE session. All artwork is
+shotgun-free.
+
+![Editor mockup: dark gunmetal PyCharm window, red keywords, blue strings](docs/screenshots/editor-mockup.png)
+
+*Editor mockup — Python syntax in chrome / robot-eye red / electric blue.*
+
+![Loading bar mockup: Tokenator travelling along a red-to-blue bar, token shells behind](docs/screenshots/loading-bar-mockup.png)
+
+*Loading bar mockup — the Tokenator image travels along the bar as it fills.*
+
+![Colour palette and syntax colours](docs/screenshots/palette-syntax.png)
+
+*Palette — gunmetal, black leather, chrome silver, robot-eye red, electric blue.*
+
+![Tokenator background artwork, shotgun-free crop](docs/screenshots/background-artwork.png)
+
+*Background artwork — shotgun-free crop of the Tokenator poster.*
+
 ## What you get
 
 1. Dark UI theme (`Tokenator.theme.json`) based on Darcula.
