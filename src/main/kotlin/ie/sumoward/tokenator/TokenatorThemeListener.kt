@@ -1,5 +1,8 @@
 package ie.sumoward.tokenator
 
+import com.intellij.ide.AppLifecycleListener
+import com.intellij.ide.plugins.DynamicPluginListener
+import com.intellij.ide.plugins.IdeaPluginDescriptor
 import com.intellij.ide.ui.LafManager
 import com.intellij.ide.ui.LafManagerListener
 import com.intellij.openapi.project.Project
@@ -38,6 +41,9 @@ class TokenatorThemeListener : LafManagerListener {
             else SwingUtilities.invokeLater { syncOnEdt(themeName) }
         }
 
+        /** Restores the previous bar, whatever theme is active. */
+        fun restore() = sync(null)
+
         @Synchronized
         private fun syncOnEdt(themeName: String?) {
             check(SwingUtilities.isEventDispatchThread())
@@ -69,5 +75,20 @@ class TokenatorThemeListener : LafManagerListener {
 class TokenatorStartupActivity : ProjectActivity {
     override suspend fun execute(project: Project) {
         TokenatorThemeListener.syncWithCurrentTheme()
+    }
+}
+
+
+/** No project opens on the Welcome screen, so install the bar there too. */
+class TokenatorWelcomeListener : AppLifecycleListener {
+    override fun welcomeScreenDisplayed() = TokenatorThemeListener.syncWithCurrentTheme()
+}
+
+/** Puts the previous bar back before this plugin is disabled, updated or removed. */
+class TokenatorUnloadListener : DynamicPluginListener {
+    override fun beforePluginUnload(pluginDescriptor: IdeaPluginDescriptor, isUpdate: Boolean) {
+        if (pluginDescriptor.pluginId.idString == "ie.sumoward.tokenator-theme") {
+            TokenatorThemeListener.restore()
+        }
     }
 }

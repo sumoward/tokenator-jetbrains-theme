@@ -4,7 +4,7 @@ plugins {
     id("org.jetbrains.intellij.platform") version "2.2.1"
 }
 group = "ie.sumoward"
-version = "1.0.1"
+version = "1.0.2"
 repositories {
     mavenCentral()
     intellijPlatform { defaultRepositories() }
@@ -14,6 +14,7 @@ dependencies {
         pycharmCommunity("2024.3")
     }
     testImplementation(kotlin("test"))
+    testImplementation("junit:junit:4.13.2") // needed by the IntelliJ test runner
 }
 kotlin { jvmToolchain(21) }
 intellijPlatform {
@@ -22,6 +23,11 @@ intellijPlatform {
         version = project.version.toString()
         ideaVersion { sinceBuild = "243" }
         changeNotes = """
+            <h3>1.0.2</h3>
+            <ul>
+              <li>Loading bar: the face no longer sits under the slogan, and its edges fade into the bar.</li>
+              <li>Loading bar also installs on the Welcome screen, and the IDE's own bar returns when the plugin is disabled or removed.</li>
+            </ul>
             <h3>1.0.1</h3>
             <ul>
               <li>Fix: poster loading bar now actually installs (static createUI), face crop anchored, no right-hand gap.</li><li>Editor comment/string/decorator colour keys corrected.</li>

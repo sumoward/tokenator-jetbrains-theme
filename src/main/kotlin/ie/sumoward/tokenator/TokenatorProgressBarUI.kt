@@ -3,6 +3,7 @@ package ie.sumoward.tokenator
 import java.awt.AlphaComposite
 import java.awt.Color
 import java.awt.Font
+import java.awt.GradientPaint
 import java.awt.Graphics
 import java.awt.Graphics2D
 import java.awt.event.HierarchyEvent
@@ -44,7 +45,7 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
         @Suppress("ACCIDENTAL_OVERRIDE")
         @JvmStatic
         fun createUI(c: JComponent): javax.swing.plaf.ComponentUI = TokenatorProgressBarUI()
-        /** Poster artwork (shotgun/TD-free crop), cover-fitted into the bar. */
+        /** Poster artwork (shotgun/TD-free crop); the bar shows its face crop. */
         private val poster: BufferedImage? by lazy {
             runCatching {
                 TokenatorProgressBarUI::class.java
@@ -89,6 +90,15 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
                     RenderingHints.VALUE_INTERPOLATION_BILINEAR
                 )
                 sg.drawImage(img, 0, 0, dw, dh, null)
+                // Fade both side edges so the panel melts into the track.
+                val fade = max(1, dw / 8)
+                val solid = Color(0, 0, 0, 255)
+                val clear = Color(0, 0, 0, 0)
+                sg.composite = AlphaComposite.DstIn
+                sg.paint = GradientPaint(0f, 0f, clear, fade.toFloat(), 0f, solid)
+                sg.fillRect(0, 0, fade, dh)
+                sg.paint = GradientPaint((dw - fade).toFloat(), 0f, solid, dw.toFloat(), 0f, clear)
+                sg.fillRect(dw - fade, 0, fade, dh)
             } finally {
                 sg.dispose()
             }
@@ -97,6 +107,15 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
             return scaled
         }
     }
+
+    private fun mix(a: Color, b: Color, t: Float) = Color(
+        (a.red + (b.red - a.red) * t).toInt(),
+        (a.green + (b.green - a.green) * t).toInt(),
+        (a.blue + (b.blue - a.blue) * t).toInt()
+    )
+
+    private fun dim(c: Color) =
+        Color((c.red * 0.45f).toInt(), (c.green * 0.45f).toInt(), (c.blue * 0.45f).toInt())
 
     override fun getPreferredSize(c: JComponent): java.awt.Dimension {
         val bar = c as JProgressBar
@@ -138,8 +157,6 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
             val blue = uiColor("ProgressBar.indeterminateEndColor", fallbackBlue)
             val rawChrome = uiColor("Label.foreground", fallbackChrome)
             val chrome = if ((rawChrome.red + rawChrome.green + rawChrome.blue) / 3 < 110) fallbackChrome else rawChrome
-            val rawOverlay = uiColor("ProgressBar.background", Color(0x0B, 0x0E, 0x13))
-            val darkOverlay = if ((rawOverlay.red + rawOverlay.green + rawOverlay.blue) / 3 > 110) Color(0x0B, 0x0E, 0x13) else rawOverlay
 
             // Everything is clipped to the bar: words contained.
             g2.clip = RoundRectangle2D.Double(0.0, 0.0, w.toDouble(), h.toDouble(), radius.toDouble(), radius.toDouble())
@@ -150,51 +167,52 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
 
             // Track gradient fills the WHOLE bar first: no right-hand
             // gap (Claude review finding 2). Revealed part is brighter.
-            for (x in 0 until w) {
-                val t = x.toFloat() / max(w - 1, 1)
-                val base = Color(
-                    (track.red + (blue.red - track.red) * t * 0.35f).toInt(),
-                    (track.green + (blue.green - track.green) * t * 0.35f).toInt(),
-                    (track.blue + (blue.blue - track.blue) * t * 0.35f).toInt()
-                )
-                g2.color = if (x < revealW) base else Color(
-                    (base.red * 0.45f).toInt(), (base.green * 0.45f).toInt(), (base.blue * 0.45f).toInt()
-                )
-                g2.fillRect(x, 0, 1, h)
-            }
+            val trackEnd = mix(track, blue, 0.35f)
+            g2.paint = GradientPaint(0f, 0f, track, w.toFloat(), 0f, trackEnd)
+            g2.fillRect(0, 0, revealW, h)
+            g2.paint = GradientPaint(0f, 0f, dim(track), w.toFloat(), 0f, dim(trackEnd))
+            g2.fillRect(revealW, 0, w - revealW, h)
             // Red-to-blue energy line along the bottom of the reveal.
-            if (revealW > 0) {
-                for (x in 0 until revealW) {
-                    val t = x.toFloat() / max(w - 1, 1)
-                    g2.color = Color(
-                        (red.red + (blue.red - red.red) * t).toInt(),
-                        (red.green + (blue.green - red.green) * t).toInt(),
-                        (red.blue + (blue.blue - red.blue) * t).toInt()
-                    )
-                    g2.fillRect(x, max(0, h - 2), 1, min(2, h))
-                }
-            }
+            g2.paint = GradientPaint(0f, 0f, red, w.toFloat(), 0f, blue)
+            g2.fillRect(0, max(0, h - 2), revealW, min(2, h))
+
+            // Measure the words first so the face can keep clear of them.
+            val words = h >= 14
+            val fontSize = (h * 0.52).roundToInt().coerceIn(9, 22)
+            g2.font = (UIManager.getFont("ProgressBar.font") ?: bar.font)
+                .deriveFont(Font.BOLD, fontSize.toFloat())
+            val fm = g2.fontMetrics
+            val percent = "${(fraction * 100).roundToInt()}%"
+            val pad = max(6, h / 3)
+            // Reserve room for "100%" so nothing moves as the bar fills.
+            val rightLimit = if (words && showPercent) w - fm.stringWidth("100%") - 2 * pad else w - pad
+            val sloganEnd = pad + fm.stringWidth(SLOGAN) + pad
 
             val img = poster ?: sprite
+            var showSlogan = words && sloganEnd < rightLimit
             if (img != null && h >= 12) {
-                // Face panel, not full-width cover: the poster is tall
-                // (640x1284), so cover-fitting it to a wide thin bar
-                // showed only beard/mouth. Crop the face (glasses/red
-                // eye) and anchor it left-of-centre at bar height;
-                // slogan left, percentage right, as in the mockup.
+                // Face panel, not full-width cover: crop the face (glasses
+                // and red eye) and place it between slogan and percentage.
                 val cropH = min(img.height, (img.height * 0.48).roundToInt())
                 val face = img.getSubimage(0, 0, img.width, cropH)
                 val dh = (h * 2.3).roundToInt()
                 val dw = (dh.toDouble() * face.width / face.height).roundToInt()
-                val dx = (w * 0.40 - dw / 2.0).roundToInt().coerceIn(0, max(0, w - dw))
+                // Not enough room for both: the face wins, the slogan goes.
+                if (sloganEnd + dw > rightLimit) showSlogan = false
+                val left = if (showSlogan) sloganEnd else 0
+                val dx = (w * 0.40 - dw / 2.0).roundToInt().coerceIn(left, max(left, rightLimit - dw))
                 val dy = (h / 2.0 - dh * 0.30).roundToInt()
                 val scaled = scaledPoster(face, dw, dh)
-                // Feathered panel: draw, then darken the unrevealed part.
+                val barClip = g2.clip
+                g2.clipRect(0, 0, revealW, h)
                 g2.drawImage(scaled, dx, dy, null)
-                if (revealW < w) {
-                    g2.color = Color(darkOverlay.red, darkOverlay.green, darkOverlay.blue, 170)
-                    g2.fillRect(max(revealW, dx), 0, w - max(revealW, dx), h)
-                }
+                // Unrevealed part: same face, faint.
+                g2.clip = barClip
+                g2.clipRect(revealW, 0, w - revealW, h)
+                g2.composite = AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.33f)
+                g2.drawImage(scaled, dx, dy, null)
+                g2.composite = AlphaComposite.SrcOver
+                g2.clip = barClip
             }
 
             // Robot-eye red wipe edge.
@@ -212,15 +230,8 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
 
             // Words contained: slogan left, percentage right, both inside
             // the bar with a dark shadow for legibility over the poster.
-            if (h < 14) return
-            val fontSize = (h * 0.52).roundToInt().coerceIn(9, 22)
-            g2.font = (UIManager.getFont("ProgressBar.font") ?: bar.font)
-                .deriveFont(Font.BOLD, fontSize.toFloat())
-            val fm = g2.fontMetrics
+            if (!words) return
             val baseline = (h + fm.ascent - fm.descent) / 2
-            val percent = "${(fraction * 100).roundToInt()}%"
-            val percentW = fm.stringWidth(percent)
-            val pad = max(6, h / 3)
 
             fun drawContained(text: String, x: Int) {
                 g2.color = Color(0, 0, 0, 190)
@@ -229,14 +240,8 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
                 g2.drawString(text, x, baseline)
             }
 
-            // Slogan only when it fits without touching the percentage.
-            val rightLimit = if (showPercent) w - percentW - pad else w - pad
-            if (pad + fm.stringWidth(SLOGAN) + pad < rightLimit) {
-                drawContained(SLOGAN, pad)
-            }
-            if (showPercent) {
-                drawContained(percent, w - pad - percentW)
-            }
+            if (showSlogan) drawContained(SLOGAN, pad)
+            if (showPercent) drawContained(percent, w - pad - fm.stringWidth(percent))
         } finally {
             g2.dispose()
         }
