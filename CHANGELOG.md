@@ -1,8 +1,9 @@
+# Changelog
+
 ## Unreleased
 
-- Tokenator Air variant, indeterminate timer fix.
+- Antigravity comprehensive-review fixes: SearchMatch WCAG contrast (blueDim), Air card/gold tokens wired into UI, DIFF_* editor attributes, EDT-safe startup with existing-bar refresh, timer only while indeterminate+showing, rounded clip, stale change notes, duplicate Button.default removed.
 
-# Changelog
 ## 1.0.0 — 2026-12-30
 First build: Tokenator dark theme, Python editor scheme, poster-strip loading bar (concept 5: Tokenator crop wipe-revealed left to right, percentage overlaid, words contained; shotgun/TD-free artwork), background image, plugin icon. Awaiting other-AI review; not on Marketplace.
 

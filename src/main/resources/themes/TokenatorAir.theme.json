@@ -67,14 +67,8 @@
       "default.startBackground": "eyeRedDim",
       "foreground": "chrome"
     },
-    "Button.default": {
-      "borderColor": "eyeRed",
-      "endBackground": "eyeRedDim",
-      "foreground": "#FFFFFF",
-      "startBackground": "eyeRedDim"
-    },
     "CompletionPopup": {
-      "background": "leather",
+      "background": "cardBg",
       "selectionBackground": "selection"
     },
     "Component": {
@@ -99,7 +93,7 @@
       "background": "leather",
       "inactiveUnderlineColor": "blueDim",
       "selectedBackground": "gunmetal",
-      "underlineColor": "eyeRed",
+      "underlineColor": "gold",
       "underlineHeight": 3
     },
     "Label": {
@@ -108,7 +102,7 @@
     },
     "Link": {
       "activeForeground": "electricBlue",
-      "hoverForeground": "electricBlue",
+      "hoverForeground": "gold",
       "visitedForeground": "chromeDim"
     },
     "List": {
@@ -120,25 +114,25 @@
       "selectionBackground": "selection"
     },
     "Notification": {
-      "background": "leatherHi",
-      "borderColor": "border",
+      "background": "cardBg",
+      "borderColor": "goldDim",
       "errorBackground": "#3A1216",
       "errorBorderColor": "eyeRed"
     },
     "Notification.MoreButton": {
-      "foreground": "userBlue"
+      "foreground": "gold"
     },
     "Panel": {
       "background": "leather"
     },
     "Popup": {
-      "background": "leather",
-      "borderColor": "border"
+      "background": "cardBg",
+      "borderColor": "goldDim"
     },
     "ProgressBar": {
       "background": "gunmetal",
       "foreground": "eyeRed",
-      "indeterminateEndColor": "electricBlue",
+      "indeterminateEndColor": "gold",
       "indeterminateStartColor": "eyeRed",
       "progressColor": "eyeRed",
       "selectionBackground": "eyeRed",
@@ -151,8 +145,8 @@
       "trackColor": "gunmetal"
     },
     "SearchMatch": {
-      "endBackground": "#2EA6FF",
-      "startBackground": "#2EA6FF"
+      "startBackground": "blueDim",
+      "endBackground": "blueDim"
     },
     "StatusBar": {
       "background": "gunmetal",
@@ -183,11 +177,12 @@
       "Button.selectedBackground": "selection",
       "Header.background": "leather",
       "Header.inactiveBackground": "gunmetal",
-      "background": "leather"
+      "background": "cardBg"
     },
     "ToolWindow.HeaderTab": {
       "hoverBackground": "leatherHi",
-      "selectedBackground": "selection"
+      "selectedBackground": "selection",
+      "selectedForeground": "gold"
     },
     "Tree": {
       "background": "gunmetal",

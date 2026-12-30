@@ -5,13 +5,14 @@ import java.awt.Color
 import java.awt.Font
 import java.awt.Graphics
 import java.awt.Graphics2D
-import java.awt.Rectangle
+import java.awt.event.HierarchyEvent
+import java.awt.geom.RoundRectangle2D
+import java.beans.PropertyChangeListener
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 import javax.swing.JComponent
 import javax.swing.JProgressBar
-import javax.swing.plaf.ComponentUI
 import javax.swing.Timer
 import javax.swing.UIManager
 import javax.swing.plaf.basic.BasicProgressBarUI
@@ -36,9 +37,9 @@ import kotlin.math.roundToInt
 class TokenatorProgressBarUI : BasicProgressBarUI() {
 
     companion object {
-        @JvmStatic
-        fun createUI(c: JComponent?): ComponentUI = TokenatorProgressBarUI()
-
+        // No createUI: companion @JvmStatic clashes with inherited
+        // BasicProgressBarUI.createUI (accidental override, found by
+        // stub compile). UIManager instantiates the registered class.
         /** Poster artwork (shotgun/TD-free crop), cover-fitted into the bar. */
         private val poster: BufferedImage? by lazy {
             runCatching {
@@ -119,7 +120,7 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
             val darkOverlay = uiColor("ProgressBar.background", Color(0x0B, 0x0E, 0x13))
 
             // Everything is clipped to the bar: words contained.
-            g2.clipRect(0, 0, w, h)
+            g2.clip = RoundRectangle2D.Double(0.0, 0.0, w.toDouble(), h.toDouble(), radius.toDouble(), radius.toDouble())
 
             // Track.
             g2.color = track
@@ -142,13 +143,7 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
                 g2.color = Color(darkOverlay.red, darkOverlay.green, darkOverlay.blue, 205)
                 g2.fillRect(revealW, 0, w - revealW, h)
 
-                // Revealed portion: full-colour wipe from the left.
-                if (revealW > 0) {
-                    val saved = g2.clip
-                    g2.clipRect(0, 0, revealW, h)
-                    g2.drawImage(scaled, dx, dy, null)
-                    g2.clip = saved
-                }
+                // Revealed portion stays full-colour; only remainder darkened above.
             } else {
                 // No artwork: red-to-blue fill fallback.
                 for (x in 0 until revealW) {
@@ -208,19 +203,26 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
     }
 
     private var animationTimer: Timer? = null
+    private val stateListener = PropertyChangeListener { updateTimer() }
+
+    private fun updateTimer() {
+        val active = progressBar?.isIndeterminate == true && progressBar?.isShowing == true
+        if (active) animationTimer?.start() else animationTimer?.stop()
+    }
 
     override fun installUI(c: JComponent) {
         super.installUI(c)
-        // Thinking indicator: repaint on a timer while indeterminate,
-        // otherwise idle bars freeze (Claude review point).
-        animationTimer = Timer(50) {
-            if (progressBar?.isIndeterminate == true && progressBar?.isShowing == true) {
-                progressBar?.repaint()
-            }
-        }.apply { start() }
+        // Timer runs ONLY while indeterminate + showing (Antigravity review).
+        animationTimer = Timer(50) { progressBar?.repaint() }
+        c.addPropertyChangeListener("indeterminate", stateListener)
+        c.addHierarchyListener { e ->
+            if (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong() != 0L) updateTimer()
+        }
+        updateTimer()
     }
 
     override fun uninstallUI(c: JComponent) {
+        c.removePropertyChangeListener("indeterminate", stateListener)
         animationTimer?.stop()
         animationTimer = null
         super.uninstallUI(c)

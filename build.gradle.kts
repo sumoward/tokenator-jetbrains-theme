@@ -27,7 +27,8 @@ intellijPlatform {
               <li>First release: Tokenator dark theme for PyCharm.</li>
               <li>Gunmetal/leather/chrome/robot-eye red/electric blue.</li>
               <li>Python syntax: red keywords, blue strings, chrome types.</li>
-              <li>Loading bar with the Tokenator travelling along the track.</li>
+              <li>Poster-strip loading bar: Tokenator artwork wipe-revealed left to right.</li>
+              <li>Tokenator Air variant for JetBrains Air surfaces.</li>
             </ul>
         """.trimIndent()
     }

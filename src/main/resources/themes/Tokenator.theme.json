@@ -108,8 +108,8 @@
       "trackColor": "gunmetal"
     },
     "SearchMatch": {
-      "startBackground": "#2EA6FF",
-      "endBackground": "#2EA6FF"
+      "startBackground": "blueDim",
+      "endBackground": "blueDim"
     },
     "StatusBar": {
       "background": "gunmetal",
