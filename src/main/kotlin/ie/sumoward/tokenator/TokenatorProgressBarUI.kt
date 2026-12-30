@@ -12,6 +12,8 @@ import javax.imageio.ImageIO
 import javax.swing.JComponent
 import javax.swing.JProgressBar
 import javax.swing.plaf.ComponentUI
+import javax.swing.Timer
+import javax.swing.UIManager
 import javax.swing.plaf.basic.BasicProgressBarUI
 import kotlin.math.max
 import kotlin.math.min
@@ -40,28 +42,55 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
         /** Poster artwork (shotgun/TD-free crop), cover-fitted into the bar. */
         private val poster: BufferedImage? by lazy {
             runCatching {
-                ImageIO.read(
-                    TokenatorProgressBarUI::class.java
-                        .getResourceAsStream("/themes/tokenator-background.png")
-                )
+                TokenatorProgressBarUI::class.java
+                    .getResourceAsStream("/themes/tokenator-background.png")
+                    ?.use { ImageIO.read(it) }
             }.getOrNull()
         }
 
         /** Fallback if the poster resource is missing. */
         private val sprite: BufferedImage? by lazy {
             runCatching {
-                ImageIO.read(
-                    TokenatorProgressBarUI::class.java
-                        .getResourceAsStream("/themes/tokenator-sprite.png")
-                )
+                TokenatorProgressBarUI::class.java
+                    .getResourceAsStream("/themes/tokenator-sprite.png")
+                    ?.use { ImageIO.read(it) }
             }.getOrNull()
         }
 
-        private val track = Color(0x1C, 0x21, 0x29)
-        private val red = Color(0xFF, 0x1E, 0x2D)
-        private val blue = Color(0x2E, 0xA6, 0xFF)
-        private val chrome = Color(0xC7, 0xCD, 0xD6)
+        // Fallbacks only: live colours come from ProgressBar.* UI defaults
+        // so theme variants (Tokenator / Tokenator Air) drive the delegate.
+        private val fallbackTrack = Color(0x1C, 0x21, 0x29)
+        private val fallbackRed = Color(0xFF, 0x1E, 0x2D)
+        private val fallbackBlue = Color(0x2E, 0xA6, 0xFF)
+        private val fallbackChrome = Color(0xC7, 0xCD, 0xD6)
         private const val SLOGAN = "ALL TOKENS. ALL THE TIME."
+
+        private fun uiColor(key: String, fallback: Color): Color =
+            UIManager.getColor(key) ?: fallback
+
+        // Cover-scaled poster cache (finding: no rescale every paint).
+        private var cachedPoster: BufferedImage? = null
+        private var cachedKey: Long = Long.MIN_VALUE
+
+        @Synchronized
+        private fun scaledPoster(img: BufferedImage, dw: Int, dh: Int): BufferedImage {
+            val key = (dw.toLong() shl 32) or (dh.toLong() and 0xFFFFFFFFL)
+            cachedPoster?.let { if (key == cachedKey) return it }
+            val scaled = BufferedImage(max(dw, 1), max(dh, 1), BufferedImage.TYPE_INT_ARGB)
+            val sg = scaled.createGraphics()
+            try {
+                sg.setRenderingHint(
+                    RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_BILINEAR
+                )
+                sg.drawImage(img, 0, 0, dw, dh, null)
+            } finally {
+                sg.dispose()
+            }
+            cachedPoster = scaled
+            cachedKey = key
+            return scaled
+        }
     }
 
     override fun paintDeterminate(g: Graphics, c: JComponent) {
@@ -83,6 +112,11 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
             if (w <= 0 || h <= 0) return
             val revealW = (w * fraction).roundToInt()
             val radius = min(h, 12)
+            val track = uiColor("ProgressBar.trackColor", fallbackTrack)
+            val red = uiColor("ProgressBar.progressColor", fallbackRed)
+            val blue = uiColor("ProgressBar.indeterminateEndColor", fallbackBlue)
+            val chrome = uiColor("Label.foreground", fallbackChrome)
+            val darkOverlay = uiColor("ProgressBar.background", Color(0x0B, 0x0E, 0x13))
 
             // Everything is clipped to the bar: words contained.
             g2.clipRect(0, 0, w, h)
@@ -102,16 +136,17 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
                 val dx = (w * 0.35 - dw * 0.45).roundToInt()
                 val dy = (h / 2.0 - dh * 0.27).roundToInt()
 
+                val scaled = scaledPoster(img, dw, dh)
                 // Unrevealed remainder: same poster, darkened.
-                g2.drawImage(img, dx, dy, dw, dh, null)
-                g2.color = Color(0x0B, 0x0E, 0x13, 205)
+                g2.drawImage(scaled, dx, dy, null)
+                g2.color = Color(darkOverlay.red, darkOverlay.green, darkOverlay.blue, 205)
                 g2.fillRect(revealW, 0, w - revealW, h)
 
                 // Revealed portion: full-colour wipe from the left.
                 if (revealW > 0) {
                     val saved = g2.clip
                     g2.clipRect(0, 0, revealW, h)
-                    g2.drawImage(img, dx, dy, dw, dh, null)
+                    g2.drawImage(scaled, dx, dy, null)
                     g2.clip = saved
                 }
             } else {
@@ -144,7 +179,8 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
             // the bar with a dark shadow for legibility over the poster.
             if (h < 14) return
             val fontSize = (h * 0.52).roundToInt().coerceIn(9, 22)
-            g2.font = Font(Font.SANS_SERIF, Font.BOLD, fontSize)
+            g2.font = (UIManager.getFont("ProgressBar.font") ?: bar.font)
+                .deriveFont(Font.BOLD, fontSize.toFloat())
             val fm = g2.fontMetrics
             val baseline = (h + fm.ascent - fm.descent) / 2
             val percent = "${(fraction * 100).roundToInt()}%"
@@ -169,6 +205,25 @@ class TokenatorProgressBarUI : BasicProgressBarUI() {
         } finally {
             g2.dispose()
         }
+    }
+
+    private var animationTimer: Timer? = null
+
+    override fun installUI(c: JComponent) {
+        super.installUI(c)
+        // Thinking indicator: repaint on a timer while indeterminate,
+        // otherwise idle bars freeze (Claude review point).
+        animationTimer = Timer(50) {
+            if (progressBar?.isIndeterminate == true && progressBar?.isShowing == true) {
+                progressBar?.repaint()
+            }
+        }.apply { start() }
+    }
+
+    override fun uninstallUI(c: JComponent) {
+        animationTimer?.stop()
+        animationTimer = null
+        super.uninstallUI(c)
     }
 
     override fun paintIndeterminate(g: Graphics, c: JComponent) {

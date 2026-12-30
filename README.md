@@ -28,6 +28,10 @@ shotgun-free.
 
 *Background artwork — shotgun-free crop of the Tokenator poster.*
 
+![Tokenator Air mockup: Air prompt, transcript, tool card, approval, thinking strip](docs/screenshots/tokenator-air-mockup.png)
+
+*Tokenator Air mockup — design mockup, not a live capture. See [docs/TOKENATOR-AIR.md](docs/TOKENATOR-AIR.md).*
+
 ## What you get
 
 1. Dark UI theme (`Tokenator.theme.json`) based on Darcula.
@@ -38,7 +42,8 @@ shotgun-free.
    (wipe, robot-eye red edge, unrevealed remainder darkened), percentage
    overlaid inside the bar and slogan contained inside it
    (`TokenatorProgressBarUI.kt`, installed only while this theme is active).
-4. Tokenator background image and plugin icon from the poster artwork.
+4. Tokenator Air variant (`TokenatorAir.theme.json`) for JetBrains Air agent surfaces.
+5. Tokenator background image and plugin icon from the poster artwork.
 
 ## Honest limits
 

@@ -1,0 +1,203 @@
+{
+  "author": "Brian Ward (sumoward)",
+  "background": {
+    "anchor": "center",
+    "fill": "scale",
+    "image": "/themes/tokenator-background.png",
+    "transparency": 85
+  },
+  "colors": {
+    "agentRed": "#FF4D5E",
+    "blueDim": "#1B4E73",
+    "border": "#262C36",
+    "cardBg": "#171C24",
+    "chrome": "#C7CDD6",
+    "chromeDim": "#8A94A3",
+    "diffAdd": "#123524",
+    "diffDel": "#3A1216",
+    "electricBlue": "#2EA6FF",
+    "eyeRed": "#FF1E2D",
+    "eyeRedDim": "#B3121F",
+    "gold": "#E8C547",
+    "goldDim": "#8A6D1F",
+    "gunmetal": "#0B0E13",
+    "leather": "#15181D",
+    "leatherHi": "#1C2129",
+    "promptBg": "#0E1420",
+    "selection": "#1C2A3D",
+    "userBlue": "#4DB8FF"
+  },
+  "dark": true,
+  "editorScheme": "/themes/Tokenator.xml",
+  "emptyFrameBackground": {
+    "anchor": "center",
+    "fill": "scale",
+    "image": "/themes/tokenator-background.png",
+    "transparency": 15
+  },
+  "icons": {
+    "ColorPalette": {
+      "Actions.Blue": "#2EA6FF",
+      "Actions.Green": "#3FB68B",
+      "Actions.Grey": "#8A94A3",
+      "Actions.Red": "#FF1E2D",
+      "Actions.Yellow": "#E8C547",
+      "Objects.Blue": "#2EA6FF",
+      "Objects.Red": "#FF1E2D"
+    }
+  },
+  "name": "Tokenator Air",
+  "ui": {
+    "*": {
+      "arc": 6,
+      "background": "leather",
+      "borderColor": "border",
+      "disabledForeground": "chromeDim",
+      "foreground": "chrome",
+      "selectionBackground": "selection",
+      "selectionForeground": "#FFFFFF",
+      "selectionInactiveBackground": "leatherHi"
+    },
+    "Button": {
+      "background": "leatherHi",
+      "borderColor": "border",
+      "default.borderColor": "eyeRed",
+      "default.endBackground": "eyeRedDim",
+      "default.foreground": "#FFFFFF",
+      "default.startBackground": "eyeRedDim",
+      "foreground": "chrome"
+    },
+    "Button.default": {
+      "borderColor": "eyeRed",
+      "endBackground": "eyeRedDim",
+      "foreground": "#FFFFFF",
+      "startBackground": "eyeRedDim"
+    },
+    "CompletionPopup": {
+      "background": "leather",
+      "selectionBackground": "selection"
+    },
+    "Component": {
+      "borderColor": "border",
+      "focusColor": "agentRed",
+      "focusedBorderColor": "agentRed"
+    },
+    "Diff": {
+      "addedBackground": "diffAdd",
+      "deletedBackground": "diffDel",
+      "modifiedBackground": "#2A2410"
+    },
+    "Editor": {
+      "background": "gunmetal",
+      "foreground": "chrome"
+    },
+    "EditorPane": {
+      "background": "gunmetal",
+      "foreground": "chrome"
+    },
+    "EditorTabs": {
+      "background": "leather",
+      "inactiveUnderlineColor": "blueDim",
+      "selectedBackground": "gunmetal",
+      "underlineColor": "eyeRed",
+      "underlineHeight": 3
+    },
+    "Label": {
+      "disabledForeground": "chromeDim",
+      "foreground": "chrome"
+    },
+    "Link": {
+      "activeForeground": "electricBlue",
+      "hoverForeground": "electricBlue",
+      "visitedForeground": "chromeDim"
+    },
+    "List": {
+      "background": "gunmetal",
+      "selectionBackground": "selection"
+    },
+    "Menu": {
+      "background": "leather",
+      "selectionBackground": "selection"
+    },
+    "Notification": {
+      "background": "leatherHi",
+      "borderColor": "border",
+      "errorBackground": "#3A1216",
+      "errorBorderColor": "eyeRed"
+    },
+    "Notification.MoreButton": {
+      "foreground": "userBlue"
+    },
+    "Panel": {
+      "background": "leather"
+    },
+    "Popup": {
+      "background": "leather",
+      "borderColor": "border"
+    },
+    "ProgressBar": {
+      "background": "gunmetal",
+      "foreground": "eyeRed",
+      "indeterminateEndColor": "electricBlue",
+      "indeterminateStartColor": "eyeRed",
+      "progressColor": "eyeRed",
+      "selectionBackground": "eyeRed",
+      "selectionForeground": "#0B0E13",
+      "trackColor": "leatherHi"
+    },
+    "ScrollBar": {
+      "thumbColor": "#2A323E",
+      "thumbHoverColor": "blueDim",
+      "trackColor": "gunmetal"
+    },
+    "SearchMatch": {
+      "endBackground": "#2EA6FF",
+      "startBackground": "#2EA6FF"
+    },
+    "StatusBar": {
+      "background": "gunmetal",
+      "borderColor": "border"
+    },
+    "Table": {
+      "background": "gunmetal",
+      "gridColor": "border",
+      "selectionBackground": "selection"
+    },
+    "TextArea": {
+      "background": "promptBg",
+      "caretForeground": "userBlue",
+      "foreground": "chrome",
+      "selectionBackground": "selection"
+    },
+    "TextField": {
+      "background": "gunmetal",
+      "borderColor": "border",
+      "foreground": "chrome"
+    },
+    "TextPane": {
+      "background": "gunmetal",
+      "foreground": "chrome"
+    },
+    "ToolWindow": {
+      "Button.hoverBackground": "leatherHi",
+      "Button.selectedBackground": "selection",
+      "Header.background": "leather",
+      "Header.inactiveBackground": "gunmetal",
+      "background": "leather"
+    },
+    "ToolWindow.HeaderTab": {
+      "hoverBackground": "leatherHi",
+      "selectedBackground": "selection"
+    },
+    "Tree": {
+      "background": "gunmetal",
+      "foreground": "chrome",
+      "rowHeight": 22,
+      "selectionBackground": "selection"
+    },
+    "WelcomeScreen": {
+      "background": "gunmetal",
+      "separatorColor": "border"
+    }
+  }
+}

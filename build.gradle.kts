@@ -44,3 +44,8 @@ intellijPlatform {
     }
 }
 tasks.test { useJUnitPlatform() }
+
+// Screenshots/mockups live in docs/ for the README only; never ship in jar.
+tasks.jar {
+    exclude("docs/**")
+}

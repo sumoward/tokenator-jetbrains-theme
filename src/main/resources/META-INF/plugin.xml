@@ -1,17 +1,19 @@
 <idea-plugin>
     <id>ie.sumoward.tokenator-theme</id>
     <name>Tokenator Theme</name>
-    <vendor email="brian.g.ward@gmail.com" url="https://sumoward.github.io/">Brian Ward</vendor>
+    <vendor url="https://sumoward.github.io/">Brian Ward</vendor>
     <description><![CDATA[
         The Tokenator theme for PyCharm and other JetBrains IDEs.
         Gunmetal, black leather, chrome, robot-eye red and electric blue.
         Red Python keywords, blue strings, chrome types — and a poster-strip
         loading bar: a Tokenator crop wipe-revealed left to right as it fills,
-        percentage overlaid inside the bar. All tokens. All the time.
+        percentage overlaid inside the bar. Includes Tokenator Air variant for JetBrains Air agent surfaces. All tokens. All the time.
     ]]></description>
     <depends>com.intellij.modules.platform</depends>
     <extensions defaultExtensionNs="com.intellij">
         <themeProvider id="ie.sumoward.tokenator-theme.tokenator" path="/themes/Tokenator.theme.json"/>
+        <themeProvider id="ie.sumoward.tokenator-theme.tokenator-air" path="/themes/TokenatorAir.theme.json"/>
+        <postStartupActivity implementation="ie.sumoward.tokenator.TokenatorStartupActivity"/>
     </extensions>
     <applicationListeners>
         <listener class="ie.sumoward.tokenator.TokenatorThemeListener"
