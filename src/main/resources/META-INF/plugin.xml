@@ -1,0 +1,20 @@
+<idea-plugin>
+    <id>ie.sumoward.tokenator-theme</id>
+    <name>Tokenator Theme</name>
+    <vendor email="brian.g.ward@gmail.com" url="https://sumoward.github.io/">Brian Ward</vendor>
+    <description><![CDATA[
+        The Tokenator theme for PyCharm and other JetBrains IDEs.
+        Gunmetal, black leather, chrome, robot-eye red and electric blue.
+        Red Python keywords, blue strings, chrome types — and a loading bar
+        where the Tokenator himself travels along the track, token shells
+        behind him. All tokens. All the time.
+    ]]></description>
+    <depends>com.intellij.modules.platform</depends>
+    <extensions defaultExtensionNs="com.intellij">
+        <themeProvider id="ie.sumoward.tokenator-theme.tokenator" path="/themes/Tokenator.theme.json"/>
+    </extensions>
+    <applicationListeners>
+        <listener class="ie.sumoward.tokenator.TokenatorThemeListener"
+                  topic="com.intellij.ide.ui.LafManagerListener"/>
+    </applicationListeners>
+</idea-plugin>
