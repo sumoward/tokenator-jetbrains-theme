@@ -79,6 +79,12 @@ Install the zip from `build/distributions/` via
 Settings → Plugins → ⚙ → Install Plugin from Disk, then
 Settings → Appearance & Behavior → Appearance → Theme: Tokenator.
 
+## Support
+
+If this plugin is useful to you, you can support its development via
+[GitHub Sponsors](https://github.com/sponsors/sumoward) or
+[Buy Me a Coffee](https://www.buymeacoffee.com/sumoward).
+
 ## Licence
 
 MIT. Tokenator artwork © Brian Ward.
